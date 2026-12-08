@@ -5,9 +5,10 @@ when a feature ships, it moves into `SPEC.md` and gets a ✅ here.
 ## Roadmap
 
  - [x] lexer v0.1
- - [ ] parser / AST
- - [ ] IR + `--emit-ir`
+ - [ ] parser(IR directly no AST)
+ - [ ] `--emit-ir`
  - [ ] runtime + AOT (After-Of-Time) codegen for x86-64 Linux
+ - [ ] **v0.1 ship: `print("hello")!` compiles and runs**
  - [ ] variables
     - [ ] reassign (v1)
     - [ ] edit for `const var` (v2)
@@ -17,7 +18,7 @@ when a feature ships, it moves into `SPEC.md` and gets a ✅ here.
  - [ ] arithmetic (not discovered yet)
  - [ ] `--no-leaks`
  - [ ] `--ACTUALLY-no-leaks` (soon . soon)
- - [ ] optimization flags `-03`, `-04`, `+01`
+ - [ ] optimization flags `-O3`, `-O4`, `+O1`
 
 ## Multiple Stacks (draft)
 
@@ -97,6 +98,7 @@ with `?` the usual `[debug] line N: <source>` is printed, plus the stack content
 ### Open questions
 
  - is a stack a kind of variable (`var var stack s!`) or its own thing (`stack s!`)?
+ - i take that back!
 
 ### Decided
 
@@ -104,3 +106,4 @@ with `?` the usual `[debug] line N: <source>` is printed, plus the stack content
  - you can push a stack onto another stack, and the one being pushed flips
  - no size limit. ever.
  - no fixed number of stacks: a program makes as many as it declares
+ - stacks are not variables. `stack s!` declares one, `const stack s!` declares a useless one. no `var var stack`.
