@@ -1,0 +1,12 @@
+IR_SIZE equ 32
+IR_OP equ 0 
+IR_PTR equ 8
+IR_LEN equ 16
+IR_FLAGS equ 24
+
+IR_PRINT equ 1
+
+FLAG_BOLD equ 1
+FLAG_DEBUG equ 2
+FLAG_WHAT equ 4
+FLAG_SKIP equ 8

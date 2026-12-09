@@ -20,7 +20,7 @@ test_lib: build src/test_lib.asm
 	$(AS) $(ASFLAGS) src/test_lib.asm -o build/test_lib.o
 	$(LD) build/test_lib.o -o build/test_lib
 
-hlvm: build src/main.asm src/lexer.asm src/lib.asm src/tokens.inc
+hlvm: build src/main.asm src/lexer.asm src/lib.asm src/tokens.inc src/parser.asm
 	$(AS) $(ASFLAGS) src/main.asm -o build/main.o
 	$(LD) build/main.o -o build/hlvm
 
