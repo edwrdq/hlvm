@@ -2,13 +2,14 @@ section .data
     err_syntax db "say that again", 10
     err_syntax_len equ $ - err_syntax
     kw_print db "print"
+    err_too_many db "overeating", 10
+    err_too_many_len equ $ - err_too_many
 
 section .bss    
     str_start resq 1
     str_len resq 1
     ir_count resq 1
-    ir_buf resb IR_SIZE * 1024
-    bold resq 1
+    ir_buf resb IR_SIZE * IR_MAX
 
 section .text
     ;expect: rdi = expected type, on success cur_tok remains holding the token 
@@ -50,8 +51,33 @@ parse_statement:
     mov rdi, TOK_BANG
     call expect 
     ;overflow checker timeeeeeeeeeeeeeeeeeeeeeeee
+    cmp qword [ir_count], IR_MAX 
+    jae .too_many 
 
+    ;free slot 
+    mov rax, [ir_count]
+    shl rax, 5
+    lea rcx, [ir_buf]
+    add rcx, rax 
 
+    ;fill 
+    mov qword [rcx + IR_OP], IR_PRINT
+    mov rax, [str_start]
+    mov [rcx + IR_PTR], rax 
+    mov rax, [str_len]
+    mov [rcx + IR_LEN], rax
+    mov qword [rcx + IR_FLAGS], 0
+
+    ;bold check
+    cmp qword [cur_tok + TOKEN_LEN], 2
+    jb .not_bold
+    or qword [rcx + IR_FLAGS], FLAG_BOLD
 .not_bold: 
+    inc qword [ir_count]
     call next_token
-    ret
+    ret 
+
+.too_many: 
+    mov rsi, err_too_many
+    mov rdx, err_too_many_len
+    call die 

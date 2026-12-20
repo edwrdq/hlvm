@@ -3,6 +3,7 @@ IR_OP equ 0
 IR_PTR equ 8
 IR_LEN equ 16
 IR_FLAGS equ 24
+IR_MAX equ 1024
 
 IR_PRINT equ 1
 

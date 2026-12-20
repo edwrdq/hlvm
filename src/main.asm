@@ -2,8 +2,8 @@ default rel
 %include "tokens.inc"
 %include "lib.asm"
 %include "lexer.asm"
-%include "parser.asm"
 %include "ir.inc"
+%include "parser.asm"
 
 section .text
     global _start 
@@ -18,6 +18,20 @@ _start:
     je .and
     cmp qword [ cur_tok + TOKEN_TYPE ], TOK_EOF
     jne .loop
+
+    lea rbx, [ir_buf]
+    mov rbp, [ir_count] 
+.dump:
+    test rbp, rbp 
+    jz .done 
+    mov rsi, [rbx + IR_PTR]
+    mov rdx, [rbx + IR_LEN]
+    call print_str 
+    call print_newline
+    add rbx, IR_SIZE
+    dec rbp 
+    jmp .dump 
+.done:
     call exit_ok
 .and:
     call next_token
