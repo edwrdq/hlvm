@@ -1,6 +1,7 @@
 default rel 
 %include "tokens.inc"
 %include "lib.asm"
+%include "emit.asm"
 %include "lexer.asm"
 %include "ir.inc"
 %include "parser.asm"
@@ -35,6 +36,17 @@ _start:
     dec rbp 
     jmp .dump 
 .done:
+    call emit_open
+    mov rsi, chunk_a 
+    mov rdx, chunk_a_len 
+    call emit_str
+    mov rsi, chunk_b
+    mov rdx, chunk_b_len 
+    call emit_str
+    mov rsi, chunk_c 
+    mov rdx, chunk_c_len 
+    call emit_str
+    call emit_close
     call exit_ok
 .and:
     call next_token
