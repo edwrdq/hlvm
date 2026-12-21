@@ -23,18 +23,6 @@ _start:
     cmp qword [ cur_tok + TOKEN_TYPE ], TOK_EOF
     jne .loop
 .dump_start:
-    lea rbx, [ir_buf]
-    mov rbp, [ir_count]
-.dump:
-    test rbp, rbp 
-    jz .done 
-    mov rsi, [rbx + IR_PTR]
-    mov rdx, [rbx + IR_LEN]
-    call print_str 
-    call print_newline
-    add rbx, IR_SIZE
-    dec rbp 
-    jmp .dump 
 .done:
     call emit_open
     mov rsi, chunk_a
