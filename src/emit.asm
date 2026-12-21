@@ -20,7 +20,15 @@ section .data
             db `    mov rdi, 0\n`
             db `    syscall\n`
     chunk_c_len equ $ - chunk_c  
-
+    s_msg   db "    msg_"
+    s_msg_len equ $ - s_msg 
+    db_msg  db " db `"
+    db_msg_len equ $ - db_msg
+    s_close db "`", 10 
+    s_close_len equ $ - s_close
+    s_len   db "_len equ $ - msg_"
+    s_len_len   equ $ - s_len
+    s_nl db 10 
 
 section .bss 
     out_fd resq 1 

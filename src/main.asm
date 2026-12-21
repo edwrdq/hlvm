@@ -37,14 +37,55 @@ _start:
     jmp .dump 
 .done:
     call emit_open
-    mov rsi, chunk_a 
-    mov rdx, chunk_a_len 
+    mov rsi, chunk_a
+    mov rdx, chunk_a_len
+    call emit_str 
+
+    lea rbx, [ir_buf]
+    mov rbp, [ir_count]
+    xor r12, r12
+.data_loop:
+    test rbp, rbp 
+    jz .data_done 
+
+    mov rsi, s_msg 
+    mov rdx, s_msg_len
+    call emit_str 
+    mov rax, r12 
+    call emit_num 
+    mov rsi, db_msg 
+    mov rdx, db_msg_len
+    call emit_str 
+    mov rsi, [rbx + IR_PTR]
+    mov rdx, [rbx + IR_LEN]
+    call emit_str 
+    mov rsi, s_close 
+    mov rdx, s_close_len
     call emit_str
-    mov rsi, chunk_b
-    mov rdx, chunk_b_len 
+    mov rsi, s_msg
+    mov rdx, s_msg_len
     call emit_str
-    mov rsi, chunk_c 
-    mov rdx, chunk_c_len 
+    mov rax, r12 
+    call emit_num
+    mov rsi, s_len
+    mov rdx, s_len_len
+    call emit_str 
+    mov rax, r12 
+    call emit_num 
+    mov rsi, s_nl 
+    mov rdx, 1 
+    call emit_str 
+
+    add rbx, IR_SIZE
+    inc r12 
+    dec rbp 
+    jmp .data_loop 
+.data_done: 
+    mov rsi, chunk_b 
+    mov rdx, chunk_b_len
+    call emit_str
+    mov rsi, chunk_c
+    mov rdx, chunk_c_len
     call emit_str
     call emit_close
     call exit_ok
