@@ -29,6 +29,14 @@ section .data
     s_len   db "_len equ $ - msg_"
     s_len_len   equ $ - s_len
     s_nl db 10 
+    s_rsi db "    mov rsi, msg_"
+    s_rsi_len equ $ - s_rsi 
+    s_rdx db "    mov rdx, msg_"
+    s_rdx_len equ $ - s_rdx 
+    s_len2 db "_len", 10
+    s_len2_len equ $ - s_len2 
+    s_call db "    call rt_print", 10 
+    s_call_len equ $ - s_call 
 
 section .bss 
     out_fd resq 1 

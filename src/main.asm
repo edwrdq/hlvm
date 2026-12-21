@@ -84,6 +84,41 @@ _start:
     mov rsi, chunk_b 
     mov rdx, chunk_b_len
     call emit_str
+
+    lea rbx, [ir_buf]
+    mov rbp, [ir_count]
+    xor r12, r12 
+.call_loop: 
+    test rbp, rbp 
+    jz .call_done 
+
+    mov rsi, s_rsi 
+    mov rdx, s_rsi_len
+    call emit_str
+    mov rax, r12 
+    call emit_num
+    mov rsi, s_nl
+    mov rdx, 1 
+    call emit_str
+
+    mov rsi, s_rdx 
+    mov rdx, s_rdx_len
+    call emit_str
+    mov rax, r12 
+    call emit_num
+    mov rsi, s_len2
+    mov rdx, s_len2_len
+    call emit_str
+
+    mov rsi, s_call
+    mov rdx, s_call_len
+    call emit_str 
+
+    add rbx, IR_SIZE
+    inc r12 
+    dec rbp 
+    jmp .call_loop 
+.call_done:
     mov rsi, chunk_c
     mov rdx, chunk_c_len
     call emit_str
