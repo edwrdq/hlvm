@@ -56,6 +56,8 @@ section .data
     s_len2_len equ $ - s_len2 
     s_call db "    call rt_print", 10 
     s_call_len equ $ - s_call 
+    s_call_bold db "    call rt_print_bold", 10 
+    s_call_bold_len equ $ - s_call_bold
 
 section .bss 
     out_fd resq 1 

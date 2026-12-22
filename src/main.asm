@@ -98,10 +98,17 @@ _start:
     mov rdx, s_len2_len
     call emit_str
 
-    mov rsi, s_call
-    mov rdx, s_call_len
-    call emit_str 
+    test qword [rbx + IR_FLAGS], FLAG_BOLD
+    jz .not_bold
+    mov rsi, s_call_bold
+    mov rdx, s_call_bold_len
+    jmp .write_call 
 
+.not_bold: 
+    mov rsi, s_call 
+    mov rdx, s_call_len
+.write_call: 
+    call emit_str
     add rbx, IR_SIZE
     inc r12 
     dec rbp 
