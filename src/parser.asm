@@ -5,6 +5,7 @@ section .data
     err_too_many db "overeating", 10
     err_too_many_len equ $ - err_too_many
     kw_love db "<3"
+    kw_var db "var" 
 
 section .bss    
     str_start resq 1
@@ -35,6 +36,8 @@ parse_statement:
     mov [stmt_line], rax 
     mov rax, [cur_tok + TOKEN_START]
     mov [stmt_start], rax 
+    cmp qword [cur_tok + TOKEN_LEN], 3 
+    je .maybe_var 
     cmp qword [cur_tok + TOKEN_LEN], 5
     jne syntax_error
     mov rsi, [cur_tok + TOKEN_START]
@@ -146,3 +149,28 @@ parse_statement:
     mov rsi, err_too_many
     mov rdx, err_too_many_len
     call die 
+.maybe_var: 
+    mov rsi, [cur_tok + TOKEN_START] 
+    mov rdi, kw_var 
+    mov rdx, 3
+    call mem_eq 
+    test rax, rax 
+    jz syntax_error
+
+    call next_token
+    mov rdi, TOK_IDENT
+    call expect
+    call next_token
+    mov rdi, TOK_IDENT 
+    call expect 
+    call next_token
+    mov rdi, TOK_EQUALS
+    call expect
+    call next_token
+    mov rdi, TOK_STRING
+    call expect 
+    call next_token
+    mov rdi, TOK_BANG
+    call expect
+    call next_token
+    ret 
