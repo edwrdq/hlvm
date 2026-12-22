@@ -25,6 +25,8 @@ section .data
     tok_and_len equ $ - tok_and 
     kw_and db "*AND*"
     kw_comment db "**excuse me " ;trailing space btw
+    err_shout db "no shouting", 10 
+    err_shout_len equ $ - err_shout
 
 
 section .text
@@ -141,8 +143,22 @@ next_token:
     mov rdx, 12 
     call mem_eq
     test rax, rax
-    jz .ident ;no match, identifier
-
+    jz .check_shout ;no match, identifier
+    jmp .skip_comment
+.check_shout:
+    lea rdi, [kw_comment]
+    xor rcx, rcx 
+.shout_loop: 
+    mov al, [r13 + rcx]
+    or al, 0x20 
+    cmp al, [rdi + rcx]
+    jne .ident
+    inc rcx 
+    cmp rcx, 12 
+    jb .shout_loop
+    mov rsi, err_shout
+    mov rdx, err_shout_len
+    call die 
 .skip_comment: 
     inc r13
     cmp r13, r14 
