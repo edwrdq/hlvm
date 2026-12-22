@@ -94,6 +94,53 @@ _start:
     mov rdx, 1 
     call emit_str 
 
+    test qword [rbx + IR_FLAGS], FLAG_DEBUG
+    jz .no_dbg_data 
+    mov rsi, s_dbg 
+    mov rdx, s_dbg_len
+    call emit_str
+    mov rax, r12 
+    call emit_num 
+    mov rsi, s_dbg_open 
+    mov rdx, s_dbg_open_len
+    call emit_str
+    mov rax, [rbx + IR_LINE]
+    call emit_num
+    mov rsi, s_dbg_colon
+    mov rdx, s_dbg_colon_len
+    call emit_str
+
+    mov r13, [rbx + IR_SRC]
+    mov r14, [rbx + IR_SRCLEN]
+.dbg_loop:
+    test r14, r14 
+    jz .dbg_done 
+    mov rsi, s_comma 
+    mov rdx, s_comma_len
+    call emit_str
+    movzx rax, byte [r13]
+    call emit_num
+    inc r13 
+    dec r14 
+    jmp .dbg_loop 
+.dbg_done: 
+    mov rsi, s_nl 
+    mov rdx, 1 
+    call emit_str
+    mov rsi, s_dbg 
+    mov rdx, s_dbg_len
+    call emit_str
+    mov rax, r12 
+    call emit_num
+    mov rsi, s_dbg_equ
+    mov rdx, s_dbg_equ_len
+    call emit_str
+    mov rax, r12 
+    call emit_num 
+    mov rsi, s_nl 
+    mov rdx, 1
+    call emit_str
+.no_dbg_data:
     add rbx, IR_SIZE
     inc r12 
     dec rbp 
@@ -139,6 +186,28 @@ _start:
     mov rdx, s_call_len
 .write_call: 
     call emit_str
+    test qword [rbx + IR_FLAGS], FLAG_DEBUG
+    jz .no_dbg_call
+    mov rsi, s_dbg_rsi 
+    mov rdx, s_dbg_rsi_len 
+    call emit_str
+    mov rax, r12 
+    call emit_num
+    mov rsi, s_nl 
+    mov rdx, 1 
+    call emit_str 
+    mov rsi, s_dbg_rdx 
+    mov rdx, s_dbg_rdx_len
+    call emit_str 
+    mov rax, r12 
+    call emit_num 
+    mov rsi, s_len2 
+    mov rdx, s_len2_len
+    call emit_str 
+    mov rsi, s_call 
+    mov rdx, s_call_len 
+    call emit_str 
+.no_dbg_call:
     test qword [rbx + IR_FLAGS], FLAG_WHAT
     jz .no_what
     mov rsi, s_what

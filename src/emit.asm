@@ -72,7 +72,18 @@ section .data
             db "    mov rdx, what_msg_len", 10
             db "    call rt_print", 10
     s_what_len equ $ - s_what 
-
+    s_dbg   db "    dbg_"
+    s_dbg_len equ $ - s_dbg 
+    s_dbg_open  db ` db "[debug] line ` 
+    s_dbg_open_len equ $ - s_dbg_open
+    s_dbg_colon db `: "`
+    s_dbg_colon_len equ $ - s_dbg_colon
+    s_dbg_equ db "_len equ $ - dbg_"
+    s_dbg_equ_len equ $ - s_dbg_equ
+    s_dbg_rsi db "    mov rsi, dbg_"
+    s_dbg_rsi_len equ $ - s_dbg_rsi
+    s_dbg_rdx db "    mov rdx, dbg_"
+    s_dbg_rdx_len equ $ - s_dbg_rdx
 section .bss 
     out_fd resq 1 
     num_buf resb 20

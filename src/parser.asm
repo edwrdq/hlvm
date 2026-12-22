@@ -11,6 +11,10 @@ section .bss
     str_len resq 1
     ir_count resq 1
     ir_buf resb IR_SIZE * IR_MAX
+    stmt_line resq 1 
+    stmt_start resq 1 
+    stmt_srclen resq 1
+    stmt_flags resq 1 
 
 section .text
     ;expect: rdi = expected type, on success cur_tok remains holding the token 
@@ -27,6 +31,10 @@ syntax_error:
 parse_statement: 
     mov rdi, TOK_IDENT
     call expect 
+    mov rax, [cur_tok + TOKEN_LINE]
+    mov [stmt_line], rax 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [stmt_start], rax 
     cmp qword [cur_tok + TOKEN_LEN], 5
     jne syntax_error
     mov rsi, [cur_tok + TOKEN_START]
@@ -51,21 +59,30 @@ parse_statement:
     call next_token 
     cmp qword [cur_tok + TOKEN_TYPE], TOK_QUESTION 
     jne .no_question 
+    mov rax, [cur_tok + TOKEN_START]
+    sub rax, [stmt_start]
+    inc rax 
+    mov [stmt_srclen], rax 
     call next_token 
-    mov rdi, TOK_BANG 
-    call expect 
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_BANG
+    jne .debug 
     call next_token
-    ret
+    ret 
+.debug: 
+    mov qword [stmt_flags], FLAG_DEBUG
+    jmp .store 
 .no_question:
-    mov rdi, TOK_BANG 
+    mov qword [stmt_flags], 0
+    mov rdi, TOK_BANG
     call expect 
+.store:
     ;overflow checker timeeeeeeeeeeeeeeeeeeeeeeee
     cmp qword [ir_count], IR_MAX 
     jae .too_many 
 
     ;free slot 
     mov rax, [ir_count]
-    shl rax, 5
+    shl rax, 6
     lea rcx, [ir_buf]
     add rcx, rax 
 
@@ -75,9 +92,21 @@ parse_statement:
     mov [rcx + IR_PTR], rax 
     mov rax, [str_len]
     mov [rcx + IR_LEN], rax
-    mov qword [rcx + IR_FLAGS], 0
+    mov rax, [stmt_flags]
+    mov [rcx + IR_FLAGS], rax 
+    mov rax, [stmt_line]
+    mov [rcx + IR_LINE], rax 
+    mov rax, [stmt_start]
+    mov [rcx + IR_SRC], rax 
+    mov rax, [stmt_srclen]
+    mov [rcx + IR_SRCLEN], rax 
 
-    ;bold check
+    cmp qword [stmt_flags], FLAG_DEBUG
+    jne .bold_check 
+    inc qword [ir_count]
+    jmp .no_what
+
+.bold_check:
     cmp qword [cur_tok + TOKEN_LEN], 2
     jb .not_bold
     or qword [rcx + IR_FLAGS], FLAG_BOLD
@@ -88,7 +117,7 @@ parse_statement:
     jne .no_what
     mov rax, [ir_count]
     sub rax, 1
-    shl rax, 5
+    shl rax, 6
     lea rcx, [ir_buf]
     add rcx, rax 
     or qword [rcx + IR_FLAGS], FLAG_WHAT
@@ -106,7 +135,7 @@ parse_statement:
     jz .done 
     mov rax, [ir_count]
     sub rax, 1
-    shl rax, 5
+    shl rax, 6
     lea rcx, [ir_buf]
     add rcx, rax 
     or qword [rcx + IR_FLAGS], FLAG_LOVE

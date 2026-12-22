@@ -1,9 +1,12 @@
-IR_SIZE equ 32
+IR_SIZE equ 64
 IR_OP equ 0 
 IR_PTR equ 8
 IR_LEN equ 16
 IR_FLAGS equ 24
 IR_MAX equ 1024
+IR_LINE equ 32 
+IR_SRC equ 40 
+IR_SRCLEN equ 48 
 
 IR_PRINT equ 1
 
