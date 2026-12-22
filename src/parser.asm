@@ -4,6 +4,7 @@ section .data
     kw_print db "print"
     err_too_many db "overeating", 10
     err_too_many_len equ $ - err_too_many
+    kw_love db "<3"
 
 section .bss    
     str_start resq 1
@@ -75,8 +76,25 @@ parse_statement:
 .not_bold: 
     inc qword [ir_count]
     call next_token
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_IDENT 
+    jne .done 
+    cmp qword [cur_tok + TOKEN_LEN], 2
+    jne .done 
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_love 
+    mov rdx, 2
+    call mem_eq 
+    test rax, rax 
+    jz .done 
+    mov rax, [ir_count]
+    sub rax, 1
+    shl rax, 5
+    lea rcx, [ir_buf]
+    add rcx, rax 
+    or qword [rcx + IR_FLAGS], FLAG_LOVE
+    call next_token 
+.done:
     ret 
-
 .too_many: 
     mov rsi, err_too_many
     mov rdx, err_too_many_len

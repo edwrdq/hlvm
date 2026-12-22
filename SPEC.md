@@ -28,7 +28,7 @@ one file per program. do not complicate yourself.
  - `?`: the statement runs, and debug info is also printed: `[debug] line N: <source>`.
  - `!?` (interrobang): prints `WHAT!?` to the console. The statement still runs. `?!` makes it so the statement does not run. 
  - multiple statements on one line are joined by `*AND*`, and each one still needs its `!`: 
- - statements ending in `<3` cause an extra print of `i love you too <333` (you need some love if you're using this)
+ - statements ending in `<3` cause an extra print of `i love you too <333` (you need some love if you're using this) . it CANNOT be bold . never. 
 
 ```text
     print("a")! *AND* print("b")!

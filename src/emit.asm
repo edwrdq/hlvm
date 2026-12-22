@@ -3,6 +3,8 @@ section .data
     chunk_a db `section .data\n    nl db 10\n`
             db `    bold_on db 27, "[1m"\n` 
             db `    bold_off db 27, "[0m"\n`
+            db `    love_msg db "i love you too <333"\n`
+            db `    love_msg_len equ $ - love_msg\n` 
     chunk_a_len equ $ - chunk_a 
     chunk_b db `section .text\n`
             db `    global _start\n`
@@ -58,6 +60,10 @@ section .data
     s_call_len equ $ - s_call 
     s_call_bold db "    call rt_print_bold", 10 
     s_call_bold_len equ $ - s_call_bold
+    s_love  db "    mov rsi, love_msg", 10 
+            db "    mov rdx, love_msg_len", 10 
+            db "    call rt_print", 10 
+    s_love_len equ $ - s_love 
 
 section .bss 
     out_fd resq 1 
