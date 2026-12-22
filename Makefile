@@ -7,8 +7,8 @@ LD = ld
 build:
 	mkdir -p build
 
-test_lib: build src/test_lib.asm
-	$(AS) $(ASFLAGS) src/test_lib.asm -o build/test_lib.o
+test_lib: build tests/test_lib.asm
+	$(AS) $(ASFLAGS) tests/test_lib.asm -o build/test_lib.o
 	$(LD) build/test_lib.o -o build/test_lib
 
 hlvm: build src/main.asm src/lexer.asm src/lib.asm src/emit.asm src/tokens.inc src/parser.asm src/ir.inc
@@ -18,4 +18,4 @@ hlvm: build src/main.asm src/lexer.asm src/lib.asm src/emit.asm src/tokens.inc s
 clean:
 	rm -rf build
 
-.PHONY: hi cat test_lib hlvm clean
+.PHONY: test_lib hlvm clean
