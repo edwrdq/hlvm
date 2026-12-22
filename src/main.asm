@@ -50,6 +50,24 @@ _start:
     test r14, r14 
     jz .bytes_done 
     movzx rax, byte [r13]
+    cmp al, 92 
+    jne .emit_byte
+    cmp r14, 2
+    jb .emit_byte 
+    cmp byte [r13 + 1], 'n'
+    je .esc_newline 
+    cmp byte [r13 + 1], 't'
+    je .esc_tab 
+    jmp .emit_byte
+.esc_newline:
+    mov rax, 10
+    jmp .esc_done 
+.esc_tab:
+    mov rax, 9
+.esc_done:
+    inc r13 
+    dec r14 
+.emit_byte: 
     call emit_num 
     inc r13 
     dec r14 
