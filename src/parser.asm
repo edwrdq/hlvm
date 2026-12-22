@@ -48,8 +48,16 @@ parse_statement:
     call next_token 
     mov rdi, TOK_RPAREN
     call expect
+    call next_token 
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_QUESTION 
+    jne .no_question 
+    call next_token 
+    mov rdi, TOK_BANG 
+    call expect 
     call next_token
-    mov rdi, TOK_BANG
+    ret
+.no_question:
+    mov rdi, TOK_BANG 
     call expect 
     ;overflow checker timeeeeeeeeeeeeeeeeeeeeeeee
     cmp qword [ir_count], IR_MAX 
@@ -76,6 +84,16 @@ parse_statement:
 .not_bold: 
     inc qword [ir_count]
     call next_token
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_QUESTION 
+    jne .no_what
+    mov rax, [ir_count]
+    sub rax, 1
+    shl rax, 5
+    lea rcx, [ir_buf]
+    add rcx, rax 
+    or qword [rcx + IR_FLAGS], FLAG_WHAT
+    call next_token
+.no_what:
     cmp qword [cur_tok + TOKEN_TYPE], TOK_IDENT 
     jne .done 
     cmp qword [cur_tok + TOKEN_LEN], 2

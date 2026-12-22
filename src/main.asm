@@ -139,6 +139,12 @@ _start:
     mov rdx, s_call_len
 .write_call: 
     call emit_str
+    test qword [rbx + IR_FLAGS], FLAG_WHAT
+    jz .no_what
+    mov rsi, s_what
+    mov rdx, s_what_len 
+    call emit_str
+.no_what:
     test qword [rbx + IR_FLAGS], FLAG_LOVE 
     jz .no_love 
     mov rsi, s_love 

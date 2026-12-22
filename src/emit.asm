@@ -5,6 +5,8 @@ section .data
             db `    bold_off db 27, "[0m"\n`
             db `    love_msg db "i love you too <333"\n`
             db `    love_msg_len equ $ - love_msg\n` 
+            db `    what_msg db "WHAT!?"\n` 
+            db `    what_msg_len equ $ - what_msg\n`
     chunk_a_len equ $ - chunk_a 
     chunk_b db `section .text\n`
             db `    global _start\n`
@@ -66,6 +68,10 @@ section .data
             db "    mov rdx, love_msg_len", 10 
             db "    call rt_print", 10 
     s_love_len equ $ - s_love 
+    s_what  db "    mov rsi, what_msg", 10 
+            db "    mov rdx, what_msg_len", 10
+            db "    call rt_print", 10
+    s_what_len equ $ - s_what 
 
 section .bss 
     out_fd resq 1 
