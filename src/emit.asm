@@ -1,6 +1,8 @@
 section .data
     out_path db "build/out.asm", 0
     chunk_a db `section .data\n    nl db 10\n`
+            db `    bold_on db 27, "[1m"\n` 
+            db `    bold_off db 27, "[0m"\n`
     chunk_a_len equ $ - chunk_a 
     chunk_b db `section .text\n`
             db `    global _start\n`
@@ -14,6 +16,23 @@ section .data
             db `    mov rdx, 1\n`
             db `    syscall\n`
             db `    ret\n`
+            db `rt_print_bold:\n`
+            db `    push rsi\n` 
+            db `    push rdx\n` 
+            db `    mov rax, 1\n` 
+            db `    mov rdi, 1\n` 
+            db `    mov rsi, bold_on\n` 
+            db `    mov rdx, 4\n` 
+            db `    syscall\n` 
+            db `    pop rdx\n` 
+            db `    pop rsi\n` 
+            db `    call rt_print\n`
+            db `    mov rax, 1\n` 
+            db `    mov rdi, 1\n` 
+            db `    mov rsi, bold_off\n` 
+            db `    mov rdx, 4\n` 
+            db `    syscall\n` 
+            db `    ret\n` 
             db `_start:\n` 
     chunk_b_len equ $ - chunk_b 
     chunk_c db `    mov rax, 60\n`
