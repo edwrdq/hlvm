@@ -5,10 +5,10 @@ when a feature ships, it moves into `SPEC.md` and gets a ✅ here.
 ## Roadmap
 
  - [x] lexer v0.1
- - [ ] parser(IR directly no AST)
+ - [x] parser(IR directly no AST)
  - [ ] `--emit-ir`
- - [ ] runtime + AOT (After-Of-Time) codegen for x86-64 Linux
- - [ ] **v0.1 ship: `print("hello")!` compiles and runs**
+ - [x] runtime + AOT (After-Of-Time) codegen for x86-64 Linux
+ - [x] **v0.1 ship: `print("hello")!` compiles and runs**
  - [ ] variables
     - [ ] reassign (v1)
     - [ ] edit for `const var` (v2)

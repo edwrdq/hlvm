@@ -23,7 +23,7 @@ one file per program. do not complicate yourself.
 
 ## Statements
 
- - Every statement ends with `!`. A missing `!` is rejected, because confidence is of the essence.
+ - Every statement ends with `!`. A missing `!` is rejected, because confidence is of the essence. Unless you are curious.
  - `!!` or more: if the statement is `print`, the output is **bold**. Any more `!` past two changes nothing, because bold bold is ****NOT**** a thing. but it projects confidence. 
  - `?`: the statement runs, and debug info is also printed: `[debug] line N: <source>`.
  - `!?` (interrobang): prints `WHAT!?` to the console. The statement still runs. `?!` makes it so the statement does not run. 
