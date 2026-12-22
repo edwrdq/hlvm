@@ -44,9 +44,21 @@ _start:
     mov rsi, db_msg 
     mov rdx, db_msg_len
     call emit_str 
-    mov rsi, [rbx + IR_PTR]
-    mov rdx, [rbx + IR_LEN]
-    call emit_str 
+    mov r13, [rbx + IR_PTR]
+    mov r14, [rbx + IR_LEN]
+.byte_loop:
+    test r14, r14 
+    jz .bytes_done 
+    movzx rax, byte [r13]
+    call emit_num 
+    inc r13 
+    dec r14 
+    jz .bytes_done 
+    mov rsi, s_comma 
+    mov rdx, s_comma_len
+    call emit_str
+    jmp .byte_loop
+.bytes_done:
     mov rsi, s_close 
     mov rdx, s_close_len
     call emit_str
