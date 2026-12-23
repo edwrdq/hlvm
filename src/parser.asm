@@ -1,3 +1,9 @@
+VAR_SIZE equ 64
+VAR_NAME equ 0 
+VAR_NAMELEN equ 8 
+VAR_VAL equ 16 
+VAR_VALLEN equ 24
+VAR_MAX equ 1024
 section .data
     err_syntax db "say that again", 10
     err_syntax_len equ $ - err_syntax
@@ -6,6 +12,8 @@ section .data
     err_too_many_len equ $ - err_too_many
     kw_love db "<3"
     kw_var db "var" 
+    err_undef db "what???", 10 
+    err_undef_len equ $ - err_undef 
 
 section .bss    
     str_start resq 1
@@ -16,6 +24,10 @@ section .bss
     stmt_start resq 1 
     stmt_srclen resq 1
     stmt_flags resq 1 
+    var_count resq 1 
+    var_buf resb VAR_SIZE * VAR_MAX 
+    name_start resq 1 
+    name_len resq 1
 
 section .text
     ;expect: rdi = expected type, on success cur_tok remains holding the token 
@@ -27,6 +39,35 @@ section .text
 syntax_error:
     mov rsi, err_syntax
     mov rdx, err_syntax_len
+    call die 
+find_var:
+    xor rbx, rbx 
+.loop:
+    cmp rbx, [var_count]
+    jae .undefined 
+    mov rcx, rbx 
+    shl rcx, 6 
+    lea rax, [var_buf]
+    add rcx, rax 
+
+    mov rdx, [rcx + VAR_NAMELEN]
+    cmp rdx, [name_len] 
+    jne .next 
+    push rcx
+    mov rsi, [rcx + VAR_NAME]
+    mov rdi, [name_start]
+    call mem_eq
+    pop rcx 
+    test rax, rax 
+    jnz .found 
+.next:
+    inc rbx 
+    jmp .loop 
+.found:
+    ret 
+.undefined: 
+    mov rsi, err_undef 
+    mov rdx, err_undef_len 
     call die 
 
 parse_statement: 
@@ -50,12 +91,26 @@ parse_statement:
     mov rdi, TOK_LPAREN
     call expect
     call next_token 
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_IDENT
+    jne .literal 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax
+    call find_var 
+    mov rax, [rcx + VAR_VAL]
+    mov [str_start], rax 
+    mov rax, [rcx + VAR_VALLEN]
+    mov [str_len], rax 
+    jmp .got_value
+.literal:
     mov rdi, TOK_STRING
     call expect
     mov rax, [cur_tok + TOKEN_START]
     mov [str_start], rax 
     mov rax, [cur_tok + TOKEN_LEN]
-    mov [str_len], rax 
+    mov [str_len], rax
+.got_value: 
     call next_token 
     mov rdi, TOK_RPAREN
     call expect
@@ -162,15 +217,40 @@ parse_statement:
     call expect
     call next_token
     mov rdi, TOK_IDENT 
-    call expect 
+    call expect
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax  
     call next_token
     mov rdi, TOK_EQUALS
     call expect
     call next_token
     mov rdi, TOK_STRING
     call expect 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [str_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [str_len], rax 
     call next_token
     mov rdi, TOK_BANG
     call expect
+    cmp qword [var_count], VAR_MAX 
+    jae .too_many
+    mov rax, [var_count]
+    shl rax, 6
+    lea rcx, [var_buf]
+    add rcx, rax 
+
+    mov rax, [name_start]
+    mov [rcx + VAR_NAME], rax 
+    mov rax, [name_len]
+    mov [rcx + VAR_NAMELEN], rax 
+    mov rax, [str_start]
+    mov [rcx + VAR_VAL], rax 
+    mov rax, [str_len]
+    mov [rcx + VAR_VALLEN], rax 
+
+    inc qword [var_count]
     call next_token
     ret 
