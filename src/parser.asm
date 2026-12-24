@@ -80,13 +80,13 @@ parse_statement:
     cmp qword [cur_tok + TOKEN_LEN], 3 
     je .maybe_var 
     cmp qword [cur_tok + TOKEN_LEN], 5
-    jne syntax_error
+    jne .assign
     mov rsi, [cur_tok + TOKEN_START]
     mov rdi, kw_print  
     mov rdx, 5
     call mem_eq 
     test rax, rax
-    jz syntax_error
+    jz .assign 
     call next_token
     mov rdi, TOK_LPAREN
     call expect
@@ -210,7 +210,7 @@ parse_statement:
     mov rdx, 3
     call mem_eq 
     test rax, rax 
-    jz syntax_error
+    jz .assign 
 
     call next_token
     mov rdi, TOK_IDENT
@@ -253,4 +253,32 @@ parse_statement:
 
     inc qword [var_count]
     call next_token
+    ret 
+.assign: 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax 
+
+    call next_token 
+    mov rdi, TOK_EQUALS
+    call expect
+    call next_token
+    mov rdi, TOK_STRING
+    call expect
+    mov rax, [cur_tok + TOKEN_START]
+    mov [str_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [str_len], rax 
+    call next_token
+    mov rdi, TOK_BANG 
+    call expect 
+
+    call find_var 
+    mov rax, [str_start]
+    mov [rcx + VAR_VAL], rax 
+    mov rax, [str_len]
+    mov [rcx + VAR_VALLEN], rax 
+
+    call next_token 
     ret 

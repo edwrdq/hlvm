@@ -1,0 +1,4 @@
+var var x = "a"!
+print(x)!
+x = "b"!
+print(x)!
