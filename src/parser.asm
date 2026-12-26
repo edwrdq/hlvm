@@ -3,6 +3,7 @@ VAR_NAME equ 0
 VAR_NAMELEN equ 8 
 VAR_VAL equ 16 
 VAR_VALLEN equ 24
+VAR_FLAGS equ 32 
 VAR_MAX equ 1024
 section .data
     err_syntax db "say that again", 10
@@ -14,6 +15,9 @@ section .data
     kw_var db "var" 
     err_undef db "what???", 10 
     err_undef_len equ $ - err_undef 
+    kw_const db "const"
+    err_talking db "stop talking over me", 10
+    err_talking_len equ $ - err_talking
 
 section .bss    
     str_start resq 1
@@ -28,6 +32,7 @@ section .bss
     var_buf resb VAR_SIZE * VAR_MAX 
     name_start resq 1 
     name_len resq 1
+    var_const resq 1 
 
 section .text
     ;expect: rdi = expected type, on success cur_tok remains holding the token 
@@ -86,7 +91,7 @@ parse_statement:
     mov rdx, 5
     call mem_eq 
     test rax, rax
-    jz .assign 
+    jz .maybe_const 
     call next_token
     mov rdi, TOK_LPAREN
     call expect
@@ -211,7 +216,8 @@ parse_statement:
     call mem_eq 
     test rax, rax 
     jz .assign 
-
+    mov qword [var_const], 0
+.decl:
     call next_token
     mov rdi, TOK_IDENT
     call expect
@@ -251,9 +257,21 @@ parse_statement:
     mov rax, [str_len]
     mov [rcx + VAR_VALLEN], rax 
 
+    mov rax, [var_const]
+    mov [rcx + VAR_FLAGS], rax 
+
     inc qword [var_count]
     call next_token
     ret 
+.maybe_const: 
+    mov rsi, [cur_tok + TOKEN_START] 
+    mov rdi, kw_const
+    mov rdx, 5 
+    call mem_eq
+    test rax, rax 
+    jz .assign 
+    mov qword [var_const], 1
+    jmp .decl 
 .assign: 
     mov rax, [cur_tok + TOKEN_START]
     mov [name_start], rax 
@@ -275,6 +293,8 @@ parse_statement:
     call expect 
 
     call find_var 
+    cmp qword [rcx + VAR_FLAGS], 0 
+    jne .locked 
     mov rax, [str_start]
     mov [rcx + VAR_VAL], rax 
     mov rax, [str_len]
@@ -282,3 +302,7 @@ parse_statement:
 
     call next_token 
     ret 
+.locked: 
+    mov rsi, err_talking
+    mov rdx, err_talking_len
+    call die
