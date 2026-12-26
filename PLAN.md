@@ -19,6 +19,8 @@ when a feature ships, it moves into `SPEC.md` and gets a ✅ here.
  - [ ] `--no-leaks`
  - [ ] `--ACTUALLY-no-leaks` (soon . soon)
  - [ ] optimization flags `-O3`, `-O4`, `+O1`
+ - [ ] booleans (1.5 bits: `true`, `false`, `maybe`)
+ - [ ] `--actually-maybe`
 
 ## Multiple Stacks (draft)
 
@@ -107,3 +109,18 @@ with `?` the usual `[debug] line N: <source>` is printed, plus the stack content
  - no size limit. ever.
  - no fixed number of stacks: a program makes as many as it declares
  - stacks are not variables. `stack s!` declares one, `const stack s!` declares a useless one. no `var var stack`.
+
+## 1.5 bit booleans (draft)
+
+bitmask 2 booleans together, memory efficiency is a thing of the past 
+
+## --actually-maybe (draft)
+
+uses IBM's free 10 minutes of quantum compute to determine what a `maybe` is .
+
+ - reads the IBM quantum api key from an env var, prompts for it if missing 
+ - a helper does the `curl` request 
+ - we use quantum computers to see what the maybe is (as stated). 
+ - first quantum compiler trust* 
+
+* quantum compiler = compiler that uses quantum computer to decide bool values
