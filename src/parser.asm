@@ -71,9 +71,8 @@ find_var:
 .found:
     ret 
 .undefined: 
-    mov rsi, err_undef 
-    mov rdx, err_undef_len 
-    call die 
+    xor rax, rax 
+    ret 
 
 parse_statement: 
     mov rdi, TOK_IDENT
@@ -103,6 +102,8 @@ parse_statement:
     mov rax, [cur_tok + TOKEN_LEN]
     mov [name_len], rax
     call find_var 
+    test rax, rax 
+    jz .no_var
     mov rax, [rcx + VAR_VAL]
     mov [str_start], rax 
     mov rax, [rcx + VAR_VALLEN]
@@ -241,6 +242,9 @@ parse_statement:
     call next_token
     mov rdi, TOK_BANG
     call expect
+    call find_var 
+    test rax, rax 
+    jnz .locked 
     cmp qword [var_count], VAR_MAX 
     jae .too_many
     mov rax, [var_count]
@@ -293,6 +297,8 @@ parse_statement:
     call expect 
 
     call find_var 
+    test rax, rax 
+    jz .no_var
     cmp qword [rcx + VAR_FLAGS], 0 
     jne .locked 
     mov rax, [str_start]
@@ -306,3 +312,7 @@ parse_statement:
     mov rsi, err_talking
     mov rdx, err_talking_len
     call die
+.no_var: 
+    mov rsi, err_undef 
+    mov rdx, err_undef_len
+    call die 
