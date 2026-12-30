@@ -18,6 +18,8 @@ section .data
     kw_const db "const"
     err_talking db "stop talking over me", 10
     err_talking_len equ $ - err_talking
+    err_pepper db "get away from me ew", 10, "*pepper spray*", 10 
+    err_pepper_len equ $ - err_pepper
 
 section .bss    
     str_start resq 1
@@ -249,8 +251,15 @@ parse_statement:
     mov rax, [cur_tok + TOKEN_LEN]
     mov [name_len], rax  
     call next_token
+    mov rax, [name_start]
+    add rax, [name_len]
+    cmp byte [rax - 1], '=' 
+    je .spray 
     mov rdi, TOK_EQUALS
     call expect
+    mov rax, [cur_tok + TOKEN_START]
+    cmp byte [rax + 1], '"'
+    je .spray 
     call next_token
     mov rdi, TOK_STRING
     call expect 
@@ -302,8 +311,15 @@ parse_statement:
     mov [name_len], rax 
 
     call next_token 
+    mov rax, [name_start]
+    add rax, [name_len]
+    cmp byte [rax - 1], '=' 
+    je .spray
     mov rdi, TOK_EQUALS
     call expect
+    mov rax, [cur_tok + TOKEN_START]
+    cmp byte [rax + 1], '"'
+    je .spray 
     call next_token
     mov rdi, TOK_STRING
     call expect
@@ -331,6 +347,10 @@ parse_statement:
     mov rsi, err_talking
     mov rdx, err_talking_len
     call die
+.spray:
+    mov rsi, err_pepper
+    mov rdx, err_pepper_len
+    call die 
 .no_var: 
     mov rsi, err_undef 
     mov rdx, err_undef_len
