@@ -222,9 +222,28 @@ parse_statement:
     call next_token
     mov rdi, TOK_IDENT
     call expect
-    call next_token
+    cmp qword [cur_tok + TOKEN_LEN], 3 
+    jne .check_const 
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_var
+    mov rdx, 3 
+    call mem_eq
+    test rax, rax 
+    jz syntax_error
+    jmp .second_ok
+.check_const: 
+    cmp qword [cur_tok + TOKEN_LEN], 5 
+    jne syntax_error
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_const 
+    mov rdx, 5 
+    call mem_eq
+    test rax, rax 
+    jz syntax_error
+.second_ok: 
+    call next_token 
     mov rdi, TOK_IDENT 
-    call expect
+    call expect 
     mov rax, [cur_tok + TOKEN_START]
     mov [name_start], rax 
     mov rax, [cur_tok + TOKEN_LEN]
