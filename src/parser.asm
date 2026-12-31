@@ -6,6 +6,11 @@ VAR_VALLEN equ 24
 VAR_FLAGS equ 32
 VAR_TYPE equ 40 
 VAR_MAX equ 1024
+NODE_SIZE equ 24
+NODE_STR equ 0 
+NODE_LEN equ 8 
+NODE_NEXT equ 16 
+NODE_MAX equ 1024
 section .data
     err_syntax db "say that again", 10
     err_syntax_len equ $ - err_syntax
@@ -22,6 +27,7 @@ section .data
     err_pepper db "get away from me ew", 10, "*pepper spray*", 10 
     err_pepper_len equ $ - err_pepper
     kw_stack db "stack"
+    kw_push db "push"
 
 section .bss    
     str_start resq 1
@@ -37,6 +43,9 @@ section .bss
     name_start resq 1 
     name_len resq 1
     var_const resq 1 
+    node_count resq 1 
+    node_buf resb NODE_SIZE * NODE_MAX
+    push_target resq 1 
 
 section .text
     ;expect: rdi = expected type, on success cur_tok remains holding the token 
@@ -87,6 +96,8 @@ parse_statement:
     mov [stmt_start], rax 
     cmp qword [cur_tok + TOKEN_LEN], 3 
     je .maybe_var 
+    cmp qword [cur_tok + TOKEN_LEN], 4 
+    je .maybe_push 
     cmp qword [cur_tok + TOKEN_LEN], 5
     jne .assign
     mov rsi, [cur_tok + TOKEN_START]
@@ -108,6 +119,8 @@ parse_statement:
     call find_var 
     test rax, rax 
     jz .no_var
+    cmp qword [rcx + VAR_TYPE], 0 
+    jne .no_var 
     mov rax, [rcx + VAR_VAL]
     mov [str_start], rax 
     mov rax, [rcx + VAR_VALLEN]
@@ -345,6 +358,78 @@ parse_statement:
     inc qword [var_count]
     call next_token 
     ret 
+.maybe_push: 
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_push
+    mov rdx, 4 
+    call mem_eq
+    test rax, rax 
+    jz .assign 
+    call next_token 
+    mov rdi, TOK_LPAREN 
+    call expect 
+    call next_token
+    mov rdi, TOK_IDENT
+    call expect
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax
+    call find_var 
+    test rax, rax 
+    jz .no_var 
+    cmp qword [rcx + VAR_TYPE], 1
+    jne .no_var 
+    mov [push_target], rcx 
+    call next_token 
+    cmp qword [cur_tok + TOKEN_TYPE], TOK_IDENT
+    jne .push_literal 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax
+    call find_var 
+    test rax, rax 
+    jz .no_var 
+    cmp qword [rcx + VAR_TYPE], 0 
+    jne .no_var 
+    mov rax, [rcx + VAR_VAL]
+    mov [str_start], rax
+    mov rax, [rcx + VAR_VALLEN]
+    mov [str_len], rax
+    jmp .push_value
+.push_literal: 
+    mov rdi, TOK_STRING
+    call expect     
+    mov rax, [cur_tok + TOKEN_START]
+    mov [str_start], rax
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [str_len], rax
+.push_value: 
+    call next_token
+    mov rdi, TOK_RPAREN 
+    call expect 
+    call next_token
+    mov rdi, TOK_BANG
+    call expect 
+    cmp qword [node_count], NODE_MAX
+    jae .too_many 
+    mov rax, [node_count]
+    imul rax, NODE_SIZE
+    lea rcx, [node_buf]
+    add rcx, rax 
+    mov rax, [str_start]
+    mov [rcx + NODE_STR], rax
+    mov rax, [str_len]
+    mov [rcx + NODE_LEN], rax
+    mov rdx, [push_target]
+    mov rax, [rdx + VAR_VAL]
+    mov [rcx + NODE_NEXT], rax 
+    mov [rdx + VAR_VAL], rcx 
+    inc qword[node_count]
+    call next_token
+    ret 
+
 .assign: 
     mov rax, [cur_tok + TOKEN_START]
     mov [name_start], rax 
@@ -375,8 +460,10 @@ parse_statement:
     call find_var 
     test rax, rax 
     jz .no_var
+    cmp qword [rcx + VAR_TYPE], 0 
+    jne .no_var 
     cmp qword [rcx + VAR_FLAGS], 0 
-    jne .locked 
+    jne .locked
     mov rax, [str_start]
     mov [rcx + VAR_VAL], rax 
     mov rax, [str_len]
