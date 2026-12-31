@@ -3,7 +3,8 @@ VAR_NAME equ 0
 VAR_NAMELEN equ 8 
 VAR_VAL equ 16 
 VAR_VALLEN equ 24
-VAR_FLAGS equ 32 
+VAR_FLAGS equ 32
+VAR_TYPE equ 40 
 VAR_MAX equ 1024
 section .data
     err_syntax db "say that again", 10
@@ -20,6 +21,7 @@ section .data
     err_talking_len equ $ - err_talking
     err_pepper db "get away from me ew", 10, "*pepper spray*", 10 
     err_pepper_len equ $ - err_pepper
+    kw_stack db "stack"
 
 section .bss    
     str_start resq 1
@@ -301,9 +303,48 @@ parse_statement:
     mov rdx, 5 
     call mem_eq
     test rax, rax 
-    jz .assign 
+    jz .maybe_stack 
     mov qword [var_const], 1
     jmp .decl 
+.maybe_stack:
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_stack 
+    mov rdx, 5 
+    call mem_eq
+    test rax, rax 
+    jz .assign 
+    call next_token
+    mov rdi, TOK_IDENT 
+    call expect 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax 
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax 
+    call next_token
+    mov rdi, TOK_BANG 
+    call expect
+    call find_var 
+    test rax, rax 
+    jnz .locked 
+    cmp qword [var_count], VAR_MAX
+    jae .too_many
+
+    mov rax, [var_count]
+    shl rax, 6
+    lea rcx, [var_buf]
+    add rcx, rax
+
+    mov rax, [name_start]
+    mov [rcx + VAR_NAME], rax
+    mov rax, [name_len]
+    mov [rcx + VAR_NAMELEN], rax
+
+    mov qword [rcx + VAR_VAL], 0
+    mov qword [rcx + VAR_TYPE], 1
+
+    inc qword [var_count]
+    call next_token 
+    ret 
 .assign: 
     mov rax, [cur_tok + TOKEN_START]
     mov [name_start], rax 
