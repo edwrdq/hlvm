@@ -1,0 +1,5 @@
+stack plates!
+push(plates "hi")!
+push(plates "yo")!
+print(peek(plates))!
+print(peek(plates))!

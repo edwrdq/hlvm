@@ -28,7 +28,9 @@ section .data
     err_pepper_len equ $ - err_pepper
     kw_stack db "stack"
     kw_push db "push"
-
+    kw_peek db "peek"
+    err_empty db "nothing here. just like my fridge. pls add food grant hack club", 10
+    err_empty_len equ $ - err_empty
 section .bss    
     str_start resq 1
     str_len resq 1
@@ -112,6 +114,41 @@ parse_statement:
     call next_token 
     cmp qword [cur_tok + TOKEN_TYPE], TOK_IDENT
     jne .literal 
+    cmp qword [cur_tok + TOKEN_LEN], 4
+    jne .print_var 
+    mov rsi, [cur_tok + TOKEN_START]
+    mov rdi, kw_peek
+    mov rdx, 4 
+    call mem_eq
+    test rax, rax 
+    jz .print_var
+    call next_token
+    mov rdi, TOK_LPAREN
+    call expect 
+    call next_token
+    mov rdi, TOK_IDENT
+    call expect 
+    mov rax, [cur_tok + TOKEN_START]
+    mov [name_start], rax
+    mov rax, [cur_tok + TOKEN_LEN]
+    mov [name_len], rax
+    call find_var 
+    test rax, rax 
+    jz .no_var 
+    cmp qword [rcx + VAR_TYPE], 1 
+    jne .no_var 
+    mov rdx, [rcx + VAR_VAL]
+    test rdx, rdx 
+    jz .empty_stack 
+    mov rax, [rdx + NODE_STR]
+    mov [str_start], rax
+    mov rax, [rdx + NODE_LEN]
+    mov [str_len], rax
+    call next_token
+    mov rdi, TOK_RPAREN
+    call expect 
+    jmp .got_value 
+.print_var: 
     mov rax, [cur_tok + TOKEN_START]
     mov [name_start], rax 
     mov rax, [cur_tok + TOKEN_LEN]
@@ -482,4 +519,8 @@ parse_statement:
 .no_var: 
     mov rsi, err_undef 
     mov rdx, err_undef_len
+    call die 
+.empty_stack: 
+    mov rsi, err_empty
+    mov rdx, err_empty_len
     call die 
